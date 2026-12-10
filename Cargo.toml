@@ -1,0 +1,30 @@
+[package]
+name = "keygate"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+authors = ["Gokul Duraisamy"]
+description = "Software licensing with an offline root of trust: signed licence tokens, a managed licensing engine and optional hardware fingerprinting"
+license = "MIT"
+repository = "https://github.com/duraisamy-gokul/key-gate"
+readme = "README.md"
+keywords = ["licensing", "license", "ed25519", "fingerprint", "drm"]
+categories = ["cryptography", "authentication"]
+exclude = [".github/", "target/"]
+
+[lib]
+name = "keygate"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "any", "postgres", "sqlite"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

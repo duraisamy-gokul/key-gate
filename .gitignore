@@ -1,0 +1,7 @@
+/target
+
+# Never commit key material or secrets
+*.key
+*.pem
+.env
+.env.*
