@@ -41,3 +41,14 @@ repository `github.com/duraisamy-gokul/key-gate`.
   ```
 
 - Open a pull request from the feature branch into `release`.
+- Rebase the feature branch onto `release` before merging, and merge only with **Rebase and
+  merge** — no merge commits, so history stays linear.
+- **One branch, one PR, one commit.** Squash so each PR merges to `release` as a single
+  commit — never more than one commit per branch.
+- **One PR, one scope.** A PR addresses a single concern — don't bundle unrelated changes;
+  separate concerns go in separate PRs.
+
+## Releasing
+
+Releases are published to crates.io by GitHub Actions on merge to `release`; see
+[RELEASE.md](RELEASE.md).
