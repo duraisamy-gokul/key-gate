@@ -25,7 +25,9 @@ impl Status {
             "trial" => Ok(Status::Trial),
             "active" => Ok(Status::Active),
             "inactive" => Ok(Status::Inactive),
-            other => Err(EngineError::Storage(format!("unknown registration status {other:?}"))),
+            other => Err(EngineError::Storage(format!(
+                "unknown registration status {other:?}"
+            ))),
         }
     }
 }
