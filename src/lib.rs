@@ -8,4 +8,5 @@ mod perms;
 mod token;
 mod types;
 
+pub use licence::verify_licence;
 pub use types::*;
