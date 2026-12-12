@@ -1,6 +1,8 @@
 #![allow(dead_code)]
 
-use keygate::{ActivateRequest, Config, LicenceService, Meta, Perms, RegisterRequest, SignedLicence};
+use keygate::{
+    ActivateRequest, Config, LicenceService, Meta, Perms, RegisterRequest, SignedLicence,
+};
 
 pub const PRODUCT: &str = "DEMO-APP";
 pub const ID: &str = "202c4dd20e444045";
@@ -9,11 +11,16 @@ pub const NOW: u64 = 1_765_000_000;
 pub const KID: &str = "int-test";
 
 pub fn meta(pairs: &[(&str, &str)]) -> Meta {
-    pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+    pairs
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect()
 }
 
 pub async fn service() -> LicenceService {
-    LicenceService::connect_dev("sqlite::memory:", PRODUCT).await.unwrap()
+    LicenceService::connect_dev("sqlite::memory:", PRODUCT)
+        .await
+        .unwrap()
 }
 
 pub async fn service_with_cert(iat: u64, exp: u64) -> LicenceService {

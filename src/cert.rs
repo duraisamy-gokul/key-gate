@@ -3,7 +3,10 @@ use crate::types::{IntermediateCert, LicenceError, SignedBlobError};
 
 pub const CERT_VERSION: u8 = 1;
 
-pub fn sign_cert(cert: &IntermediateCert, root_signing_key_hex: &str) -> Result<String, LicenceError> {
+pub fn sign_cert(
+    cert: &IntermediateCert,
+    root_signing_key_hex: &str,
+) -> Result<String, LicenceError> {
     let body = serde_json::to_vec(cert).map_err(|_| LicenceError::Malformed)?;
     sign_detached(&body, root_signing_key_hex)
 }
@@ -17,7 +20,8 @@ pub fn verify_cert(
         SignedBlobError::Malformed => LicenceError::Malformed,
         SignedBlobError::BadSignature => LicenceError::BadCertSignature,
     })?;
-    let cert: IntermediateCert = serde_json::from_slice(&body).map_err(|_| LicenceError::Malformed)?;
+    let cert: IntermediateCert =
+        serde_json::from_slice(&body).map_err(|_| LicenceError::Malformed)?;
     if cert.v != CERT_VERSION {
         return Err(LicenceError::UnsupportedCertVersion(cert.v));
     }

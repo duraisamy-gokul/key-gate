@@ -42,8 +42,11 @@ async fn token_meta_is_signed_into_the_licence() {
     register(&svc).await;
     let lic = activate(&svc, Perms::ALL).await;
     let v = LicenceService::verify(&lic, svc.root_public_key(), ID, NOW + 1, &[]).unwrap();
-    assert_eq!(v.claims.meta.get("reseller").map(String::as_str), Some("reseller-7"));
-    assert!(v.claims.meta.get("customer_ref").is_none());
+    assert_eq!(
+        v.claims.meta.get("reseller").map(String::as_str),
+        Some("reseller-7")
+    );
+    assert!(!v.claims.meta.contains_key("customer_ref"));
 }
 
 #[tokio::test]
@@ -54,7 +57,10 @@ async fn renew_keeps_perms_and_token_meta() {
     let lic = svc.renew(ID, YEAR, NOW + 10, "n2".into()).await.unwrap();
     let v = LicenceService::verify(&lic, svc.root_public_key(), ID, NOW + 20, &[]).unwrap();
     assert_eq!(v.claims.perms.bits(), 0b101);
-    assert_eq!(v.claims.meta.get("reseller").map(String::as_str), Some("reseller-7"));
+    assert_eq!(
+        v.claims.meta.get("reseller").map(String::as_str),
+        Some("reseller-7")
+    );
 }
 
 #[tokio::test]
@@ -99,7 +105,9 @@ async fn heartbeat_active_refreshes_and_lists_revocations() {
     let hb = svc.heartbeat(ID, NOW + 86_400).await.unwrap();
     assert_eq!(hb.status, Status::Active);
     assert_eq!(hb.revoked_kids, vec!["some-old-kid".to_string()]);
-    let refreshed = hb.refreshed.expect("active registration refreshes its lease");
+    let refreshed = hb
+        .refreshed
+        .expect("active registration refreshes its lease");
     assert!(verifies(&svc, &refreshed, NOW + 86_400));
 }
 
@@ -108,10 +116,14 @@ async fn data_survives_reconnect_with_a_file_database() {
     let path = std::env::temp_dir().join(format!("keygate-test-{}.db", std::process::id()));
     let url = format!("sqlite://{}?mode=rwc", path.display());
     {
-        let svc = LicenceService::connect_dev(url.as_str(), PRODUCT).await.unwrap();
+        let svc = LicenceService::connect_dev(url.as_str(), PRODUCT)
+            .await
+            .unwrap();
         register(&svc).await;
     }
-    let svc = LicenceService::connect_dev(url.as_str(), PRODUCT).await.unwrap();
+    let svc = LicenceService::connect_dev(url.as_str(), PRODUCT)
+        .await
+        .unwrap();
     assert!(svc.registration(ID).await.unwrap().is_some());
     let _ = std::fs::remove_file(&path);
 }

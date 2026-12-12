@@ -10,7 +10,7 @@ pub fn verify_licence(
     revoked_kids: &[String],
 ) -> Result<VerifiedLicence, LicenceError> {
     let cert = verify_cert(&licence.intermediate_cert, root_verifying_key_hex, now_unix)?;
-    if revoked_kids.iter().any(|k| *k == cert.kid) {
+    if revoked_kids.contains(&cert.kid) {
         return Err(LicenceError::CertRevoked);
     }
     let claims = verify_token(&licence.token, &cert.pubkey, expected_id, now_unix)?;

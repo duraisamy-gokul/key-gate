@@ -3,9 +3,9 @@ use crate::crypto;
 use crate::licence::verify_licence;
 use crate::token::{sign, TOKEN_VERSION};
 use crate::types::{
-    ActivateRequest, Claims, Config, Db, EngineError, HeartbeatResult, IntermediateCert, KeyPairHex,
-    LicenceError, LicenceService, Meta, Perms, RegisterRequest, Registration, SignedLicence, Status,
-    StoredLicence, VerifiedLicence,
+    ActivateRequest, Claims, Config, Db, EngineError, HeartbeatResult, IntermediateCert,
+    KeyPairHex, LicenceError, LicenceService, Meta, Perms, RegisterRequest, Registration,
+    SignedLicence, Status, StoredLicence, VerifiedLicence,
 };
 
 const DEFAULT_LEASE_SECS: u64 = 14 * 86_400;
@@ -100,7 +100,11 @@ impl LicenceService {
         &self.intermediate_kid
     }
 
-    pub async fn register(&self, req: RegisterRequest, now: u64) -> Result<Registration, EngineError> {
+    pub async fn register(
+        &self,
+        req: RegisterRequest,
+        now: u64,
+    ) -> Result<Registration, EngineError> {
         let registration = Registration {
             id: req.id,
             status: Status::Trial,
@@ -115,10 +119,21 @@ impl LicenceService {
         self.db.get_machine(id).await
     }
 
-    pub async fn activate(&self, req: ActivateRequest, now: u64) -> Result<SignedLicence, EngineError> {
+    pub async fn activate(
+        &self,
+        req: ActivateRequest,
+        now: u64,
+    ) -> Result<SignedLicence, EngineError> {
         self.require_registration(&req.id).await?;
         let licence = self
-            .mint(&req.id, req.perms, req.validity_secs, now, req.nonce, req.token_meta)
+            .mint(
+                &req.id,
+                req.perms,
+                req.validity_secs,
+                now,
+                req.nonce,
+                req.token_meta,
+            )
             .await?;
         self.db.set_status(&req.id, Status::Active).await?;
         Ok(licence)
@@ -138,7 +153,9 @@ impl LicenceService {
             .await?
             .map(|l| (Perms(l.perms), l.meta))
             .unwrap_or_default();
-        let licence = self.mint(id, perms, validity_secs, now, nonce, meta).await?;
+        let licence = self
+            .mint(id, perms, validity_secs, now, nonce, meta)
+            .await?;
         self.db.set_status(id, Status::Active).await?;
         Ok(licence)
     }
@@ -177,10 +194,7 @@ impl LicenceService {
     }
 
     async fn require_registration(&self, id: &str) -> Result<Registration, EngineError> {
-        self.db
-            .get_machine(id)
-            .await?
-            .ok_or(EngineError::NotFound)
+        self.db.get_machine(id).await?.ok_or(EngineError::NotFound)
     }
 
     async fn mint(

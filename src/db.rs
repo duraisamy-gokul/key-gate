@@ -45,7 +45,10 @@ impl Db {
         install_default_drivers();
         let mut opts = AnyPoolOptions::new();
         if url.contains(":memory:") {
-            opts = opts.max_connections(1).idle_timeout(None).max_lifetime(None);
+            opts = opts
+                .max_connections(1)
+                .idle_timeout(None)
+                .max_lifetime(None);
         }
         let pool = opts.connect(url).await?;
         for stmt in SCHEMA {
@@ -139,10 +142,12 @@ impl Db {
     }
 
     pub async fn add_revoked_kid(&self, kid: &str) -> Result<(), EngineError> {
-        sqlx::query("INSERT INTO keygate_revoked_kids (kid) VALUES ($1) ON CONFLICT (kid) DO NOTHING")
-            .bind(kid)
-            .execute(&self.pool)
-            .await?;
+        sqlx::query(
+            "INSERT INTO keygate_revoked_kids (kid) VALUES ($1) ON CONFLICT (kid) DO NOTHING",
+        )
+        .bind(kid)
+        .execute(&self.pool)
+        .await?;
         Ok(())
     }
 }
